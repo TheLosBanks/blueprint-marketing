@@ -1,26 +1,147 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
+@theme {
+  --color-bg: #0a0e1c;
+  --color-bg2: #11162a;
+  --color-panel: rgba(255, 255, 255, 0.05);
+  --color-panel-strong: rgba(255, 255, 255, 0.09);
+  --color-line: rgba(255, 255, 255, 0.1);
+  --color-accent: #7c5cff;
+  --color-accent2: #25c6b8;
+  --color-ink: #f5f7fb;
+  --color-muted: #aeb7cc;
+
+  --font-display: var(--font-display);
+  --font-body: var(--font-body);
+  --font-mono: var(--font-mono);
+
+  --radius-xl2: 24px;
 }
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+html {
+  background: #0a0e1c;
+  overscroll-behavior-y: none;
+  scroll-behavior: smooth;
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  position: relative;
+  background:
+    radial-gradient(circle at 12% 0%, rgba(124, 92, 255, 0.2), transparent 38%),
+    radial-gradient(circle at 92% 4%, rgba(37, 198, 184, 0.14), transparent 34%),
+    linear-gradient(180deg, #0a0e1c 0%, #11162a 44%, #090d1a 100%);
+  color: var(--color-ink);
+  font-family: var(--font-body), ui-sans-serif, system-ui, sans-serif;
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Subtle film grain over everything for a richer, less flat surface. */
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  opacity: 0.04;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+body > * {
+  position: relative;
+  z-index: 2;
+}
+
+.font-mono-label {
+  font-family: var(--font-mono), ui-monospace, monospace;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  font-size: 0.74rem;
+}
+
+/* Faint blueprint grid — ties the name to the visual language. */
+.blueprint-grid {
+  background-image:
+    linear-gradient(rgba(124, 92, 255, 0.06) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(124, 92, 255, 0.06) 1px, transparent 1px);
+  background-size: 48px 48px;
+  mask-image: radial-gradient(circle at 30% 30%, black, transparent 75%);
+}
+
+/* Slow-drifting aurora blobs behind the hero. */
+.aurora {
+  position: absolute;
+  border-radius: 50%;
+  filter: blur(70px);
+  opacity: 0.5;
+  animation: drift 16s ease-in-out infinite alternate;
+}
+@keyframes drift {
+  from {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  to {
+    transform: translate3d(28px, -24px, 0) scale(1.12);
+  }
+}
+
+.gradient-text {
+  background: linear-gradient(120deg, #ffffff 8%, #b9adff 46%, #76efe4 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  /* italic glyphs overhang their box; pad so the trailing slanted letter
+     isn't clipped by the text-clip paint box or the section's overflow. */
+  padding-right: 0.16em;
+  margin-right: -0.06em;
+}
+
+/* Gradient-bordered card: premium hairline that lights up on hover. */
+.grad-border {
+  position: relative;
+  border-radius: var(--radius-xl2);
+  background: rgba(255, 255, 255, 0.035);
+  transition: transform 0.25s ease, background 0.25s ease;
+}
+.grad-border::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  padding: 1px;
+  background: linear-gradient(140deg, rgba(124, 92, 255, 0.5), rgba(37, 198, 184, 0.18) 45%, rgba(255, 255, 255, 0.06));
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  opacity: 0.55;
+  transition: opacity 0.25s ease;
+}
+.grad-border:hover {
+  transform: translateY(-4px);
+  background: rgba(255, 255, 255, 0.055);
+}
+.grad-border:hover::before {
+  opacity: 1;
+}
+
+.reveal {
+  opacity: 0;
+  transform: translateY(18px);
+  transition: opacity 0.8s ease, transform 0.8s ease;
+}
+.reveal.in {
+  opacity: 1;
+  transform: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .reveal,
+  .aurora {
+    opacity: 1;
+    transform: none;
+    transition: none;
+    animation: none;
+  }
+  html {
+    scroll-behavior: auto;
+  }
 }
